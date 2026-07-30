@@ -1,0 +1,1797 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>Moving Planner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+:root{
+  /* Palette: red / teal / light gray-blue / navy */
+  --blue:#6FB8C1;          /* teal accent: tab underline, card tops, borders, focus */
+  --blue-deep:#383D4B;     /* navy: primary buttons, active text, dark UI */
+  --blue-light:#E4F1F3;    /* soft teal fill: badges, hovers */
+  --gold:#BC2E3D;          /* red accent: hero CTA, a stat card, highlights */
+  --gold-deep:#9E2532;     /* deep red: hovers */
+  --gold-light:#EAF3F4;    /* soft teal tint: phase headers */
+  --cream:#F4F6F9;         /* page background (cool near-white) */
+  --white:#FFFFFF;         /* cards */
+  --sand:#E7ECF1;          /* subtle hover */
+  --ink:#2B303B;           /* main text (deep navy) */
+  --muted:#697086;         /* secondary text */
+  --border:#DCE2E9;        /* borders (light gray-blue) */
+  --danger:#BC2E3D;        /* red */
+  --danger-light:#F7E0E2;  /* soft red */
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;background:var(--cream);color:var(--ink);
+  font-family:'Inter','Helvetica Neue',Arial,sans-serif;-webkit-font-smoothing:antialiased;}
+button{font-family:inherit;cursor:pointer;}
+input,select,textarea{font-family:inherit;color:var(--ink);}
+
+/* icons */
+.logo,.tab-ico,.btn-ico,.ph-ico,.phase-ico,.icon-btn,.inline-ico{
+  display:inline-flex;align-items:center;justify-content:center;line-height:0;}
+.logo svg{width:23px;height:23px;}
+.tab-ico svg{width:18px;height:18px;}
+.btn-ico svg{width:15px;height:15px;}
+.ph-ico svg{width:50px;height:50px;}
+.phase-ico svg{width:20px;height:20px;}
+.icon-btn svg{width:16px;height:16px;}
+.inline-ico svg{width:14px;height:14px;}
+
+/* ===== Header ===== */
+.app-header{
+  background:var(--white);border-bottom:1px solid var(--border);
+  padding:13px 22px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+}
+.brand{display:flex;align-items:center;gap:11px;font-weight:800;font-size:20px;color:var(--blue-deep);letter-spacing:-.01em;}
+.brand .logo{width:40px;height:40px;border-radius:12px;background:var(--blue-deep);color:#fff;}
+.header-actions{display:flex;gap:8px;flex-wrap:wrap;}
+
+/* ===== Tabs (top) ===== */
+.tabs{
+  display:flex;gap:2px;background:var(--white);border-bottom:1px solid var(--border);
+  padding:0 12px;overflow-x:auto;-webkit-overflow-scrolling:touch;
+  position:sticky;top:0;z-index:10;
+}
+.tab{
+  background:transparent;border:none;border-bottom:3px solid transparent;
+  padding:14px 15px;font-size:14.5px;font-weight:600;color:var(--muted);
+  display:flex;align-items:center;gap:8px;white-space:nowrap;transition:color .15s;
+}
+.tab:hover{color:var(--ink);}
+.tab.active{color:var(--blue-deep);border-bottom-color:var(--blue);font-weight:700;}
+
+/* ===== Content ===== */
+.content{max-width:980px;margin:0 auto;padding:26px 22px 70px;}
+.page{display:none;}
+.page.active{display:block;animation:fade .25s ease;}
+@keyframes fade{from{opacity:0;transform:translateY(5px);}to{opacity:1;transform:none;}}
+.page-title{font-size:23px;font-weight:800;margin:0 0 3px;letter-spacing:-.01em;}
+.page-sub{color:var(--muted);font-size:14px;margin:0 0 20px;}
+.page-header{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;flex-wrap:wrap;margin-bottom:18px;}
+
+/* ===== Buttons ===== */
+.btn{
+  background:var(--blue-deep);color:#fff;border:none;border-radius:11px;padding:10px 16px;
+  font-weight:700;font-size:14px;display:inline-flex;align-items:center;gap:7px;transition:background .15s;
+}
+.btn:hover{background:#2C313D;}
+.btn-gold{background:var(--gold);color:#fff;}
+.btn-gold:hover{background:var(--gold-deep);}
+.btn-outline{background:transparent;color:var(--blue-deep);border:1.5px solid var(--blue);}
+.btn-outline:hover{background:var(--blue-light);}
+.btn-ghost{background:var(--sand);color:var(--ink);border:1px solid var(--border);}
+.btn-ghost:hover{background:#DBE2E9;}
+.btn-danger{background:var(--danger);color:#fff;}
+.btn-danger:hover{background:var(--gold-deep);}
+.btn-sm{padding:7px 12px;font-size:13px;border-radius:9px;}
+#btn-reset:hover{background:var(--danger-light);color:var(--danger);border-color:var(--danger-light);}
+
+/* ===== Countdown (hero) ===== */
+.hero{
+  background:linear-gradient(135deg,var(--blue-deep),#4E818B);color:#fff;
+  border-radius:20px;padding:26px 28px;margin-bottom:22px;
+  display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;
+}
+.hero-left{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;}
+.hero .big-num{font-size:58px;font-weight:800;line-height:1;letter-spacing:-.02em;}
+.hero .big-label{font-size:18px;font-weight:600;opacity:.95;}
+.hero .hero-date{font-size:14px;opacity:.92;margin-top:6px;width:100%;display:flex;align-items:center;}
+.hero .hero-msg{font-size:22px;font-weight:700;}
+.hero .btn-gold{box-shadow:0 4px 14px rgba(0,0,0,.12);}
+
+/* ===== Stat cards ===== */
+.stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:22px;}
+.stat-card{background:var(--white);border-radius:14px;padding:16px 18px;border:1px solid var(--border);}
+.stat-card.top-blue{border-top:3px solid var(--blue);}
+.stat-card.top-gold{border-top:3px solid var(--gold);}
+.stat-card.top-deep{border-top:3px solid var(--blue-deep);}
+.stat-label{font-size:12px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);font-weight:700;}
+.stat-value{font-size:26px;font-weight:800;margin-top:6px;}
+.stat-sub{font-size:12px;color:var(--muted);margin-top:2px;}
+
+/* ===== Cards ===== */
+.card{background:var(--white);border-radius:14px;padding:20px;border:1px solid var(--border);margin-bottom:16px;}
+.card-title{font-size:16px;font-weight:800;margin:0 0 14px;display:flex;align-items:center;gap:8px;}
+
+/* ===== Progress bar ===== */
+.progress{background:var(--sand);border-radius:10px;height:14px;overflow:hidden;margin:10px 0 4px;}
+.progress-bar{background:linear-gradient(90deg,var(--blue),var(--blue-deep));height:100%;border-radius:10px;transition:width .4s ease;}
+.progress-text{font-size:13px;color:var(--muted);font-weight:600;}
+
+/* ===== Up-next list ===== */
+.up-item{display:flex;align-items:center;gap:12px;padding:11px 2px;border-bottom:1px solid var(--border);}
+.up-item:last-child{border-bottom:none;}
+.up-item .up-text{flex:1;font-size:14.5px;font-weight:500;}
+.up-check{width:21px;height:21px;accent-color:var(--blue-deep);cursor:pointer;flex-shrink:0;}
+.mini-badge{font-size:11px;font-weight:700;padding:3px 9px;border-radius:20px;background:var(--blue-light);color:var(--blue-deep);white-space:nowrap;}
+
+/* ===== Tasks by phase ===== */
+.phase{background:var(--white);border-radius:14px;border:1px solid var(--border);margin-bottom:16px;overflow:hidden;}
+.phase-head{display:flex;align-items:center;gap:11px;padding:15px 18px;background:var(--gold-light);border-bottom:1px solid var(--border);}
+.phase-ico{color:var(--blue-deep);}
+.phase-name{font-weight:800;font-size:16px;flex:1;}
+.phase-count{font-size:13px;font-weight:700;color:var(--blue-deep);background:var(--white);padding:3px 11px;border-radius:20px;}
+.phase-body{padding:6px 18px 10px;}
+.task{display:flex;align-items:center;gap:12px;padding:11px 2px;border-bottom:1px solid var(--border);}
+.task:last-child{border-bottom:none;}
+.task-check{width:21px;height:21px;accent-color:var(--blue-deep);cursor:pointer;flex-shrink:0;}
+.task-text{flex:1;font-size:15px;font-weight:500;}
+.task.done .task-text{text-decoration:line-through;color:var(--muted);}
+.task-actions{display:flex;gap:2px;}
+.icon-btn{
+  background:transparent;border:none;width:32px;height:32px;border-radius:8px;color:var(--muted);
+}
+.icon-btn:hover{background:var(--sand);}
+.icon-btn.edit:hover{background:var(--blue-light);color:var(--blue-deep);}
+.icon-btn.del:hover{background:var(--danger-light);color:var(--danger);}
+
+/* services */
+.svc-row{display:flex;align-items:center;gap:12px;padding:12px 2px;border-bottom:1px solid var(--border);}
+.svc-row:last-child{border-bottom:none;}
+.svc-info{flex:1;min-width:0;}
+.svc-name{font-size:15px;font-weight:600;}
+.svc-row.done .svc-name{text-decoration:line-through;color:var(--muted);}
+.svc-meta{font-size:12.5px;color:var(--muted);margin-top:2px;display:flex;gap:7px;flex-wrap:wrap;align-items:center;}
+.svc-meta .sep{opacity:.45;}
+.svc-date{font-size:12px;font-weight:600;color:var(--blue-deep);background:var(--blue-light);padding:3px 10px;border-radius:20px;white-space:nowrap;flex-shrink:0;}
+.opt{font-weight:500;text-transform:none;letter-spacing:0;color:var(--muted);}
+
+/* boxes */
+.box-toolbar{display:flex;align-items:center;gap:10px;margin-bottom:16px;flex-wrap:wrap;}
+.box-toolbar label{font-size:13px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;}
+.box-filter{background:var(--white);border:1px solid var(--border);border-radius:9px;padding:8px 11px;font-size:14px;font-weight:600;color:var(--ink);}
+.box-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(225px,1fr));gap:14px;}
+.box-card{background:var(--white);border:1px solid var(--border);border-radius:14px;padding:15px 16px;display:flex;flex-direction:column;gap:8px;}
+.box-card.is-fragile{border-color:#E8B9BD;}
+.box-top{display:flex;align-items:center;justify-content:space-between;gap:8px;}
+.box-num{font-size:20px;font-weight:800;color:var(--blue-deep);}
+.badge-fragile{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.4px;color:var(--danger);background:var(--danger-light);padding:3px 9px;border-radius:20px;}
+.box-room{font-size:14px;font-weight:700;color:var(--blue-deep);}
+.box-contents{font-size:13.5px;color:var(--muted);line-height:1.45;flex:1;word-break:break-word;}
+.box-contents.empty{font-style:italic;opacity:.7;}
+.box-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:2px;}
+.box-status{border:1px solid var(--border);border-radius:8px;padding:6px 9px;font-size:12.5px;font-weight:700;font-family:inherit;cursor:pointer;}
+.box-status.status-to-pack{background:var(--sand);color:var(--muted);}
+.box-status.status-packed{background:var(--blue-light);color:var(--blue-deep);border-color:var(--blue-light);}
+.box-status.status-unpacked{background:var(--blue-deep);color:#fff;border-color:var(--blue-deep);}
+.box-actions{display:flex;gap:2px;}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.check-field label{display:flex;align-items:center;gap:9px;font-size:14px;font-weight:600;color:var(--ink);text-transform:none;letter-spacing:0;cursor:pointer;}
+.check-field input{width:19px;height:19px;accent-color:var(--blue-deep);}
+
+/* budget */
+.exp-list{display:flex;flex-direction:column;}
+.exp-row{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--border);}
+.exp-row:last-child{border-bottom:none;}
+.exp-label{flex:1;min-width:0;font-size:15px;font-weight:600;word-break:break-word;}
+.exp-figs{display:flex;gap:16px;align-items:center;flex-shrink:0;}
+.exp-fig{font-size:14px;font-weight:600;color:var(--muted);white-space:nowrap;}
+.exp-fig.actual{color:var(--blue-deep);font-weight:800;}
+.exp-fig.muted{opacity:.6;}
+.exp-cap{font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.4px;color:var(--muted);margin-right:4px;}
+.exp-actions{display:flex;gap:2px;flex-shrink:0;}
+.progress-bar.over{background:linear-gradient(90deg,#D98A92,var(--danger));}
+@media(max-width:560px){
+  .exp-figs{gap:12px;}
+  .exp-row{flex-wrap:wrap;}
+}
+
+/* contacts */
+.contact-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;}
+.contact-card{background:var(--white);border:1px solid var(--border);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:8px;}
+.contact-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;}
+.contact-name{font-size:16px;font-weight:800;color:var(--ink);word-break:break-word;}
+.contact-actions{display:flex;gap:2px;flex-shrink:0;}
+.contact-role{align-self:flex-start;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:var(--blue-deep);background:var(--blue-light);padding:3px 10px;border-radius:20px;}
+.contact-lines{display:flex;flex-direction:column;gap:6px;margin-top:2px;}
+.contact-line{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--blue-deep);text-decoration:none;font-weight:600;word-break:break-all;}
+.contact-line:hover{text-decoration:underline;}
+.contact-line svg{width:15px;height:15px;flex-shrink:0;color:var(--muted);}
+.contact-notes{font-size:13px;color:var(--muted);line-height:1.45;word-break:break-word;}
+
+/* dashboard */
+.stat-grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px;}
+.dash-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px;}
+.card.link{cursor:pointer;transition:border-color .15s,transform .05s;}
+.card.link:hover{border-color:var(--blue);}
+.card.link:active{transform:scale(.998);}
+.card-title svg{width:18px;height:18px;color:var(--blue-deep);}
+.card-go{margin-left:auto;font-size:12.5px;font-weight:700;color:var(--blue);}
+
+/* homes */
+.home-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;}
+.home-card{background:var(--white);border:1px solid var(--border);border-radius:14px;padding:16px 18px;display:flex;flex-direction:column;gap:9px;}
+.home-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;}
+.home-name{font-size:17px;font-weight:800;color:var(--ink);display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.top-pick{font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.4px;color:#fff;background:var(--blue-deep);padding:3px 9px;border-radius:20px;}
+.home-actions{display:flex;gap:2px;flex-shrink:0;}
+.home-facts{display:flex;gap:14px;flex-wrap:wrap;}
+.home-fact{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:700;color:var(--blue-deep);}
+.home-fact svg{width:15px;height:15px;color:var(--muted);}
+.home-addr{display:flex;align-items:center;gap:7px;font-size:13.5px;color:var(--muted);}
+.home-addr svg{width:15px;height:15px;flex-shrink:0;}
+.home-pc{display:flex;align-items:flex-start;gap:7px;font-size:13.5px;line-height:1.45;}
+.home-pc svg{width:15px;height:15px;flex-shrink:0;margin-top:2px;}
+.home-pc.pros{color:#3E8A93;}
+.home-pc.cons{color:var(--danger);}
+.home-notes{font-size:13px;color:var(--muted);line-height:1.45;}
+.home-link{display:inline-flex;align-items:center;gap:6px;font-size:13.5px;font-weight:700;color:var(--blue-deep);text-decoration:none;align-self:flex-start;}
+.home-link:hover{text-decoration:underline;}
+.home-link svg{width:15px;height:15px;}
+
+/* stars */
+.stars{display:inline-flex;gap:2px;margin-top:5px;}
+.stars .star{width:15px;height:15px;color:var(--border);display:inline-flex;}
+.stars .star.on{color:var(--blue-deep);}
+.star-input{display:flex;align-items:center;gap:3px;}
+.star-btn{background:none;border:none;padding:2px;color:var(--border);display:inline-flex;cursor:pointer;}
+.star-btn.on{color:var(--blue-deep);}
+.star-btn svg{width:28px;height:28px;}
+.star-clear{background:none;border:none;color:var(--muted);font-size:12px;font-weight:600;margin-left:10px;cursor:pointer;text-decoration:underline;}
+
+@media(max-width:760px){ .dash-grid{grid-template-columns:1fr;} }
+@media(max-width:640px){ .stat-grid-4{grid-template-columns:1fr 1fr;} }
+
+/* ===== Empty / coming soon ===== */
+.placeholder{
+  text-align:center;padding:56px 24px;background:var(--white);
+  border:2px dashed var(--border);border-radius:18px;
+}
+.placeholder .ph-ico{color:var(--blue);margin-bottom:6px;}
+.placeholder h3{margin:14px 0 6px;font-size:20px;font-weight:800;}
+.placeholder p{margin:0 auto;font-size:15px;color:var(--muted);max-width:440px;line-height:1.55;}
+.coming-soon{display:inline-block;margin-top:16px;font-size:12px;font-weight:700;text-transform:uppercase;
+  letter-spacing:.5px;color:var(--blue-deep);background:var(--gold-light);padding:6px 14px;border-radius:20px;}
+
+/* ===== Modal ===== */
+.overlay{
+  position:fixed;inset:0;background:rgba(46,51,68,.4);display:none;
+  align-items:flex-start;justify-content:center;z-index:100;padding:40px 16px;overflow-y:auto;
+}
+.overlay.show{display:flex;}
+.modal{
+  background:var(--white);border-radius:18px;max-width:480px;width:100%;
+  padding:24px;box-shadow:0 14px 44px rgba(0,0,0,.18);
+}
+.modal h3{margin:0 0 16px;font-size:19px;font-weight:800;}
+.field{margin-bottom:14px;}
+.field label{display:block;font-size:12px;font-weight:700;color:var(--muted);
+  text-transform:uppercase;letter-spacing:.4px;margin-bottom:5px;}
+.field input,.field select,.field textarea{
+  width:100%;padding:11px 12px;border:1px solid var(--border);border-radius:10px;
+  background:var(--cream);font-size:15px;}
+.field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--blue);background:var(--white);}
+.field textarea{min-height:70px;resize:vertical;}
+.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px;}
+
+/* ===== Confirm ===== */
+.confirm-overlay{
+  position:fixed;inset:0;background:rgba(46,51,68,.4);display:none;
+  align-items:center;justify-content:center;z-index:200;padding:16px;}
+.confirm-overlay.show{display:flex;}
+.confirm-box{background:var(--white);border-radius:18px;padding:24px;max-width:380px;width:100%;text-align:center;}
+.confirm-box h4{margin:0 0 8px;font-size:17px;font-weight:800;}
+.confirm-box p{margin:0 0 18px;font-size:14.5px;color:var(--muted);line-height:1.5;}
+.confirm-actions{display:flex;justify-content:center;gap:8px;}
+
+/* ===== Toast ===== */
+.toast{
+  position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(90px);
+  background:var(--ink);color:#fff;padding:12px 20px;border-radius:12px;
+  font-weight:700;font-size:14px;opacity:0;transition:.3s;z-index:300;box-shadow:0 8px 24px rgba(0,0,0,.2);}
+.toast.show{transform:translateX(-50%) translateY(0);opacity:1;}
+
+/* ===== Responsive ===== */
+@media(max-width:640px){
+  .content{padding:20px 14px 60px;}
+  .hero{flex-direction:column;align-items:flex-start;padding:22px;}
+  .hero .big-num{font-size:48px;}
+  .stat-grid{grid-template-columns:1fr;}
+  .brand{font-size:18px;}
+  .overlay{padding:24px 12px;}
+}
+
+/* backup / restore data modals */
+.modal-intro{font-size:13.5px;color:var(--muted);line-height:1.5;margin:0 0 14px;}
+.data-text{width:100%;min-height:150px;border:1px solid var(--border);border-radius:10px;background:var(--cream);
+  font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;line-height:1.4;padding:11px 12px;resize:vertical;color:var(--ink);}
+.data-label{display:block;font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;margin:10px 0 5px;}
+#restore-file{width:100%;font-size:14px;}
+
+/* touch devices: phones, iPad, Documents by Readdle */
+@media (pointer: coarse){
+  .field input, .field select, .field textarea,
+  .modal input, .modal select, .modal textarea,
+  .box-filter, .box-status, .data-text, #restore-file { font-size:16px; }
+  .task-check, .up-check, .check-field input { width:24px; height:24px; }
+  .icon-btn{ width:40px; height:40px; }
+  .tab{ padding:15px 16px; }
+  .btn{ padding:11px 17px; }
+  .btn-sm{ padding:9px 13px; }
+}
+html{ -webkit-text-size-adjust:100%; }
+*{ -webkit-tap-highlight-color: rgba(0,0,0,0); }
+</style>
+</head>
+<body>
+
+<header class="app-header">
+  <div class="brand"><span class="logo" data-ico="truck"></span> Moving Planner</div>
+  <div class="header-actions">
+    <button class="btn btn-ghost btn-sm" id="btn-export"><span class="btn-ico" data-ico="download"></span> Back up</button>
+    <button class="btn btn-ghost btn-sm" id="btn-import"><span class="btn-ico" data-ico="upload"></span> Restore</button>
+    <button class="btn btn-ghost btn-sm" id="btn-reset"><span class="btn-ico" data-ico="rotate"></span> Reset</button>
+  </div>
+</header>
+
+<nav class="tabs" id="tabs">
+  <button class="tab active" data-tab="overview"><span class="tab-ico" data-ico="gauge"></span> Dashboard</button>
+  <button class="tab" data-tab="homes"><span class="tab-ico" data-ico="building"></span> Homes</button>
+  <button class="tab" data-tab="tasks"><span class="tab-ico" data-ico="list"></span> Tasks</button>
+  <button class="tab" data-tab="boxes"><span class="tab-ico" data-ico="package"></span> Boxes</button>
+  <button class="tab" data-tab="furniture"><span class="tab-ico" data-ico="sofa"></span> Furniture</button>
+  <button class="tab" data-tab="budget"><span class="tab-ico" data-ico="wallet"></span> Budget</button>
+  <button class="tab" data-tab="services"><span class="tab-ico" data-ico="clipboard"></span> Services</button>
+  <button class="tab" data-tab="contacts"><span class="tab-ico" data-ico="phone"></span> Contacts</button>
+</nav>
+
+<main class="content">
+
+  <!-- ===== DASHBOARD ===== -->
+  <section class="page active" id="page-overview">
+    <h2 class="page-title">Dashboard</h2>
+    <p class="page-sub">Everything about your move, at a glance.</p>
+    <div id="overview-content"></div>
+  </section>
+
+  <!-- ===== HOMES ===== -->
+  <section class="page" id="page-homes">
+    <div class="page-header">
+      <div>
+        <h2 class="page-title">Home options</h2>
+        <p class="page-sub" style="margin-bottom:0">Compare the places you're considering.</p>
+      </div>
+      <button class="btn" id="btn-add-home"><span class="btn-ico" data-ico="plus"></span> Add option</button>
+    </div>
+    <div id="homes-content"></div>
+  </section>
+
+  <!-- ===== TASKS ===== -->
+  <section class="page" id="page-tasks">
+    <div class="page-header">
+      <div>
+        <h2 class="page-title">Tasks</h2>
+        <p class="page-sub" style="margin-bottom:0">Your checklist, by stage.</p>
+      </div>
+      <button class="btn" id="btn-add-task"><span class="btn-ico" data-ico="plus"></span> New task</button>
+    </div>
+    <div id="tasks-content"></div>
+  </section>
+
+  <!-- ===== BOXES ===== -->
+  <section class="page" id="page-boxes">
+    <div class="page-header">
+      <div>
+        <h2 class="page-title">Boxes</h2>
+        <p class="page-sub" style="margin-bottom:0">An inventory of everything you pack.</p>
+      </div>
+      <button class="btn" id="btn-add-box"><span class="btn-ico" data-ico="plus"></span> Add box</button>
+    </div>
+    <div id="boxes-content"></div>
+  </section>
+
+  <!-- ===== FURNITURE ===== -->
+  <section class="page" id="page-furniture">
+    <div class="page-header">
+      <div>
+        <h2 class="page-title">Furniture</h2>
+        <p class="page-sub" style="margin-bottom:0">What you'll take, let go of, and need to buy.</p>
+      </div>
+      <button class="btn" id="btn-add-furniture"><span class="btn-ico" data-ico="plus"></span> Add furniture</button>
+    </div>
+    <div id="furniture-content"></div>
+  </section>
+
+  <!-- ===== BUDGET ===== -->
+  <section class="page" id="page-budget">
+    <div class="page-header">
+      <div>
+        <h2 class="page-title">Budget</h2>
+        <p class="page-sub" style="margin-bottom:0">What you expect to spend vs. what you actually spend.</p>
+      </div>
+      <button class="btn" id="btn-add-expense"><span class="btn-ico" data-ico="plus"></span> Add expense</button>
+    </div>
+    <div id="budget-content"></div>
+  </section>
+
+  <!-- ===== SERVICES ===== -->
+  <section class="page" id="page-services">
+    <div class="page-header">
+      <div>
+        <h2 class="page-title">Services</h2>
+        <p class="page-sub" style="margin-bottom:0">Utilities and paperwork — before and after the move.</p>
+      </div>
+      <button class="btn" id="btn-add-service"><span class="btn-ico" data-ico="plus"></span> Add service</button>
+    </div>
+    <div id="services-content"></div>
+  </section>
+
+  <!-- ===== CONTACTS ===== -->
+  <section class="page" id="page-contacts">
+    <div class="page-header">
+      <div>
+        <h2 class="page-title">Contacts</h2>
+        <p class="page-sub" style="margin-bottom:0">Important phone numbers, all in one place.</p>
+      </div>
+      <button class="btn" id="btn-add-contact"><span class="btn-ico" data-ico="plus"></span> Add contact</button>
+    </div>
+    <div id="contacts-content"></div>
+  </section>
+
+</main>
+
+<!-- ===== Modal: moving date ===== -->
+<div class="overlay" id="date-overlay">
+  <div class="modal">
+    <h3>Your moving date</h3>
+    <div class="field">
+      <label for="date-input">What day are you moving?</label>
+      <input type="date" id="date-input" />
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" data-close-date>Cancel</button>
+      <button class="btn" id="btn-save-date">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Modal: task ===== -->
+<div class="overlay" id="task-overlay">
+  <div class="modal">
+    <h3 id="task-modal-title">New task</h3>
+    <div class="field">
+      <label for="task-text">What needs doing?</label>
+      <input type="text" id="task-text" placeholder="e.g. Book the moving company" />
+    </div>
+    <div class="field">
+      <label for="task-phase">When?</label>
+      <select id="task-phase"></select>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" data-close-task>Cancel</button>
+      <button class="btn" id="btn-save-task">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Modal: service ===== -->
+<div class="overlay" id="service-overlay">
+  <div class="modal">
+    <h3 id="service-modal-title">Add service</h3>
+    <div class="field">
+      <label for="service-name">Service</label>
+      <input type="text" id="service-name" placeholder="e.g. Electricity" />
+    </div>
+    <div class="field">
+      <label for="service-category">Type</label>
+      <select id="service-category"></select>
+    </div>
+    <div class="field">
+      <label for="service-provider">Provider / company <span class="opt">(optional)</span></label>
+      <input type="text" id="service-provider" placeholder="e.g. City Power Co." />
+    </div>
+    <div class="field">
+      <label for="service-contact">Phone or account # <span class="opt">(optional)</span></label>
+      <input type="text" id="service-contact" placeholder="e.g. 555-123-4567" />
+    </div>
+    <div class="field">
+      <label for="service-date">Target date <span class="opt">(optional)</span></label>
+      <input type="date" id="service-date" />
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" data-close-service>Cancel</button>
+      <button class="btn" id="btn-save-service">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Modal: box ===== -->
+<div class="overlay" id="box-overlay">
+  <div class="modal">
+    <h3 id="box-modal-title">Add box</h3>
+    <div class="field-row">
+      <div class="field">
+        <label for="box-number">Box #</label>
+        <input type="number" id="box-number" min="1" />
+      </div>
+      <div class="field">
+        <label for="box-status-input">Status</label>
+        <select id="box-status-input"></select>
+      </div>
+    </div>
+    <div class="field">
+      <label for="box-room">Room</label>
+      <input type="text" id="box-room" list="room-list" placeholder="e.g. Kitchen" />
+      <datalist id="room-list">
+        <option>Kitchen</option><option>Living room</option><option>Dining room</option>
+        <option>Bedroom</option><option>Kids’ room</option><option>Bathroom</option>
+        <option>Office</option><option>Garage</option><option>Basement</option>
+        <option>Attic</option><option>Laundry</option><option>Closet / storage</option>
+        <option>Hallway</option><option>Outdoor / garden</option><option>Other</option>
+      </datalist>
+    </div>
+    <div class="field">
+      <label for="box-contents">Contents</label>
+      <textarea id="box-contents" placeholder="e.g. Plates, glasses, mugs"></textarea>
+    </div>
+    <div class="field check-field">
+      <label><input type="checkbox" id="box-fragile" /> Fragile — handle with care</label>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" data-close-box>Cancel</button>
+      <button class="btn" id="btn-save-box">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Modal: expense ===== -->
+<div class="overlay" id="exp-overlay">
+  <div class="modal">
+    <h3 id="exp-modal-title">Add expense</h3>
+    <div class="field">
+      <label for="exp-label">Concept</label>
+      <input type="text" id="exp-label" placeholder="e.g. Moving company" />
+    </div>
+    <div class="field-row">
+      <div class="field">
+        <label for="exp-estimated">Estimated ($)</label>
+        <input type="number" id="exp-estimated" min="0" step="0.01" placeholder="0" />
+      </div>
+      <div class="field">
+        <label for="exp-actual">Actual ($)</label>
+        <input type="number" id="exp-actual" min="0" step="0.01" placeholder="—" />
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" data-close-exp>Cancel</button>
+      <button class="btn" id="btn-save-exp">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Modal: contact ===== -->
+<div class="overlay" id="contact-overlay">
+  <div class="modal">
+    <h3 id="contact-modal-title">Add contact</h3>
+    <div class="field">
+      <label for="contact-name">Name</label>
+      <input type="text" id="contact-name" placeholder="e.g. ABC Movers" />
+    </div>
+    <div class="field">
+      <label for="contact-role">Role</label>
+      <input type="text" id="contact-role" list="contact-role-list" placeholder="e.g. Moving company" />
+      <datalist id="contact-role-list">
+        <option>Moving company</option><option>Landlord</option><option>Real estate agent</option>
+        <option>Property manager</option><option>Utility provider</option><option>Internet provider</option>
+        <option>Cleaner</option><option>Storage facility</option><option>Friend / family</option><option>Other</option>
+      </datalist>
+    </div>
+    <div class="field-row">
+      <div class="field">
+        <label for="contact-phone">Phone</label>
+        <input type="tel" id="contact-phone" placeholder="555-123-4567" />
+      </div>
+      <div class="field">
+        <label for="contact-email">Email</label>
+        <input type="email" id="contact-email" placeholder="name@email.com" />
+      </div>
+    </div>
+    <div class="field">
+      <label for="contact-notes">Notes <span class="opt">(optional)</span></label>
+      <textarea id="contact-notes" placeholder="Account #, address, hours…"></textarea>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" data-close-contact>Cancel</button>
+      <button class="btn" id="btn-save-contact">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Modal: home option ===== -->
+<div class="overlay" id="home-overlay">
+  <div class="modal">
+    <h3 id="home-modal-title">Add home option</h3>
+    <div class="field">
+      <label for="home-name">Name / nickname</label>
+      <input type="text" id="home-name" placeholder="e.g. Apartment on Oak St" />
+    </div>
+    <div class="field">
+      <label for="home-address">Address</label>
+      <input type="text" id="home-address" placeholder="Street, neighborhood" />
+    </div>
+    <div class="field-row">
+      <div class="field">
+        <label for="home-rent">Monthly rent ($)</label>
+        <input type="number" id="home-rent" min="0" step="any" placeholder="0" />
+      </div>
+      <div class="field">
+        <label for="home-bedrooms">Bedrooms</label>
+        <input type="text" id="home-bedrooms" placeholder="e.g. 2" />
+      </div>
+    </div>
+    <div class="field">
+      <label for="home-area">Area (m²)</label>
+      <input type="text" id="home-area" placeholder="e.g. 65" />
+    </div>
+    <div class="field">
+      <label>Your rating</label>
+      <div class="star-input" id="home-rating-input"></div>
+    </div>
+    <div class="field">
+      <label for="home-pros">Pros</label>
+      <textarea id="home-pros" placeholder="What you like"></textarea>
+    </div>
+    <div class="field">
+      <label for="home-cons">Cons</label>
+      <textarea id="home-cons" placeholder="What worries you"></textarea>
+    </div>
+    <div class="field">
+      <label for="home-link">Listing link <span class="opt">(optional)</span></label>
+      <input type="url" id="home-link" placeholder="https://..." />
+    </div>
+    <div class="field">
+      <label for="home-notes">Notes <span class="opt">(optional)</span></label>
+      <textarea id="home-notes" placeholder="Anything else worth remembering"></textarea>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" data-close-home>Cancel</button>
+      <button class="btn" id="btn-save-home">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Modal: furniture ===== -->
+<div class="overlay" id="furniture-overlay">
+  <div class="modal">
+    <h3 id="furniture-modal-title">Add furniture</h3>
+    <div class="field">
+      <label for="furniture-name">Item</label>
+      <input type="text" id="furniture-name" placeholder="e.g. Sofa" />
+    </div>
+    <div class="field">
+      <label for="furniture-category">Plan</label>
+      <select id="furniture-category"></select>
+    </div>
+    <div class="field">
+      <label for="furniture-room">Room <span class="opt">(optional)</span></label>
+      <input type="text" id="furniture-room" list="room-list" placeholder="e.g. Living room" />
+    </div>
+    <div class="field">
+      <label for="furniture-notes">Notes <span class="opt">(optional)</span></label>
+      <textarea id="furniture-notes" placeholder="e.g. Sell ~$200, or measure the doorway first"></textarea>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" data-close-furniture>Cancel</button>
+      <button class="btn" id="btn-save-furniture">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Modal: backup ===== -->
+<div class="overlay" id="backup-overlay">
+  <div class="modal">
+    <h3>Back up your data</h3>
+    <p class="modal-intro">Copy this text and paste it somewhere safe — a note, an email to yourself, or a new file in Documents by Readdle. Or use “Download .json”. Keep it where you won't lose it.</p>
+    <textarea id="backup-text" class="data-text" readonly></textarea>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" data-close-backup>Close</button>
+      <a class="btn btn-ghost" id="backup-download" style="text-decoration:none;">Download .json</a>
+      <button class="btn" id="backup-copy">Copy</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Modal: restore ===== -->
+<div class="overlay" id="restore-overlay">
+  <div class="modal">
+    <h3>Restore data</h3>
+    <p class="modal-intro">This replaces everything in the planner with a backup. Choose a backup file, or paste your backup text below, then tap Restore.</p>
+    <label class="data-label">From a file</label>
+    <input type="file" id="restore-file" accept=".json,application/json" />
+    <label class="data-label">Or paste your backup</label>
+    <textarea id="restore-text" class="data-text" placeholder='{ "tasks": [ ... ] }'></textarea>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" data-close-restore>Cancel</button>
+      <button class="btn" id="btn-do-restore">Restore</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Confirm ===== -->
+<div class="confirm-overlay" id="confirm-overlay">
+  <div class="confirm-box">
+    <h4 id="confirm-title">Are you sure?</h4>
+    <p id="confirm-text"></p>
+    <div class="confirm-actions">
+      <button class="btn btn-ghost" id="confirm-no">Cancel</button>
+      <button class="btn btn-danger" id="confirm-yes">Yes, delete</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ====== Icons (Lucide-style line icons) ====== */
+const ICONS = {
+  truck:'<path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/>',
+  gauge:'<path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/>',
+  list:'<path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/><path d="M13 6h8"/><path d="M13 12h8"/><path d="M13 18h8"/>',
+  package:'<path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/>',
+  wallet:'<path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/>',
+  clipboard:'<rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/>',
+  phone:'<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>',
+  calendar:'<path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/>',
+  'calendar-check':'<path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/><path d="m9 16 2 2 4-4"/>',
+  hourglass:'<path d="M5 22h14"/><path d="M5 2h14"/><path d="M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22"/><path d="M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2"/>',
+  home:'<path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>',
+  download:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/>',
+  upload:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/>',
+  plus:'<path d="M5 12h14"/><path d="M12 5v14"/>',
+  edit:'<path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/>',
+  trash:'<path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/>',
+  check:'<path d="M21.801 10A10 10 0 1 1 17 3.335"/><path d="m9 11 3 3L22 4"/>',
+  plug:'<path d="M12 22v-5"/><path d="M9 8V2"/><path d="M15 8V2"/><path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"/>',
+  zap:'<path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/>',
+  mail:'<rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>',
+  star:'<path d="M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/>',
+  building:'<rect width="16" height="20" x="4" y="2" rx="2" ry="2"/><path d="M9 22v-4h6v4"/><path d="M8 6h.01"/><path d="M16 6h.01"/><path d="M12 6h.01"/><path d="M12 10h.01"/><path d="M12 14h.01"/><path d="M16 10h.01"/><path d="M16 14h.01"/><path d="M8 10h.01"/><path d="M8 14h.01"/>',
+  'map-pin':'<path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/>',
+  link:'<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>',
+  x:'<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+  rotate:'<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>',
+  sofa:'<path d="M20 9V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v3"/><path d="M2 11a2 2 0 0 1 2 2v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2a2 2 0 0 1 2-2"/><path d="M4 18v2"/><path d="M20 18v2"/>',
+  cart:'<circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/>',
+};
+function svg(name){
+  return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'
+    + (ICONS[name] || '') + '</svg>';
+}
+function paintIcons(){
+  document.querySelectorAll('[data-ico]').forEach(el=>{
+    if(!el.dataset.painted){ el.innerHTML = svg(el.dataset.ico); el.dataset.painted = '1'; }
+  });
+}
+
+/* ====== Data ====== */
+const STORE_KEY = 'movingPlanner';
+
+const PHASES = [
+  { key:'2-months',  label:'2 months before', ico:'calendar' },
+  { key:'1-month',   label:'1 month before',  ico:'calendar-check' },
+  { key:'final-week',label:'Final week',       ico:'hourglass' },
+  { key:'moving-day',label:'Moving day',       ico:'truck' },
+  { key:'after',     label:'After the move',   ico:'home' },
+];
+
+const SEED = {
+  '2-months':[
+    'Compare and book a moving company',
+    'Make an inventory of what you own',
+    'Decide what to toss, donate, or sell',
+    'Get boxes and packing supplies',
+    'Notify your landlord or review your lease',
+  ],
+  '1-month':[
+    'Start packing things you rarely use',
+    'Confirm the date and time with the movers',
+    'Arrange to transfer or cancel utilities (power, water, gas, internet)',
+    'Submit your change of address (bank, work, mail)',
+    'Gather important documents in one place',
+  ],
+  'final-week':[
+    'Pack almost everything, keep only essentials',
+    'Label every box by room',
+    'Pack a "first-day box" with the essentials',
+    'Confirm the movers’ arrival time',
+    'Empty and defrost the fridge',
+  ],
+  'moving-day':[
+    'Check every room before leaving',
+    'Take meter readings (power, water, gas)',
+    'Hand over the keys',
+    'Keep cash, keys, and documents with you',
+    'Take photos of the empty home',
+  ],
+  'after':[
+    'Check everything arrived undamaged',
+    'Set up essential utilities first',
+    'Unpack the "first-day box"',
+    'Register and update your official address',
+    'Locate the water shut-off and fuse box',
+  ],
+};
+
+function seedTasks(){
+  const arr = []; let id = 1;
+  PHASES.forEach(p => (SEED[p.key]||[]).forEach(text => arr.push({ id:id++, text, phase:p.key, done:false })));
+  return arr;
+}
+
+const SERVICE_GROUPS = [
+  { key:'cancel', label:'Cancel or transfer (old home)', ico:'plug' },
+  { key:'setup',  label:'Set up (new home)',             ico:'zap' },
+  { key:'notify', label:'Change of address',             ico:'mail' },
+];
+const SERVICE_SEED = {
+  cancel:['Electricity','Water','Gas','Internet','Home phone / landline','Trash & recycling','Cable / streaming TV','Home insurance'],
+  setup: ['Electricity','Water','Gas','Internet','Trash & recycling','Home insurance'],
+  notify:['Bank','Employer','Post office (mail forwarding)','Insurance','Doctor & dentist','Subscriptions','Driver’s license','Family & friends'],
+};
+function seedServices(){
+  const arr = []; let id = 1;
+  SERVICE_GROUPS.forEach(g => (SERVICE_SEED[g.key]||[]).forEach(name =>
+    arr.push({ id:id++, name, category:g.key, provider:'', contact:'', date:'', done:false })));
+  return arr;
+}
+function groupLabel(key){ const g = SERVICE_GROUPS.find(x=>x.key===key); return g ? g.label : key; }
+
+const BOX_STATUS = [
+  { key:'to-pack', label:'To pack' },
+  { key:'packed',  label:'Packed' },
+  { key:'unpacked',label:'Unpacked' },
+];
+function nextBoxNumber(){ return data.boxes.reduce((m,b)=>Math.max(m, b.number||0), 0) + 1; }
+
+const BUDGET_SEED = [
+  'Moving company / truck',
+  'Packing supplies (boxes, tape)',
+  'Security deposit',
+  'First month’s rent',
+  'Utility setup fees',
+  'Cleaning service',
+  'Furniture & essentials',
+  'Insurance',
+];
+function seedBudget(){ let id = 1; return BUDGET_SEED.map(label => ({ id:id++, label, estimated:0, actual:'' })); }
+function money(n){ const v = Number(n); return '$' + (isFinite(v) ? v : 0).toLocaleString('en-US', { maximumFractionDigits:2 }); }
+
+const FURNITURE_GROUPS = [
+  { key:'take',   label:'Taking with me', ico:'truck' },
+  { key:'remove', label:'Getting rid of', ico:'trash' },
+  { key:'buy',    label:'Need to buy',    ico:'cart' },
+];
+
+function defaultData(){ return { moveDate:'', tasks: seedTasks(), services: seedServices(), boxes: [], budget: seedBudget(), contacts: [], homes: [], furniture: [] }; }
+
+function load(){
+  try{
+    const raw = localStorage.getItem(STORE_KEY);
+    if(raw){ const d = JSON.parse(raw); if(!Array.isArray(d.tasks)) d.tasks = []; if(!Array.isArray(d.services)) d.services = seedServices(); if(!Array.isArray(d.boxes)) d.boxes = []; if(!Array.isArray(d.budget)) d.budget = seedBudget(); if(!Array.isArray(d.contacts)) d.contacts = []; if(!Array.isArray(d.homes)) d.homes = []; if(!Array.isArray(d.furniture)) d.furniture = []; return d; }
+  }catch(e){}
+  return defaultData();
+}
+let data = load();
+function save(){ localStorage.setItem(STORE_KEY, JSON.stringify(data)); }
+function nextId(arr){ return arr.reduce((m,x)=>Math.max(m,x.id),0) + 1; }
+function phaseLabel(key){ const p = PHASES.find(x=>x.key===key); return p ? p.label : key; }
+
+/* ====== Calculations ====== */
+function daysLeft(){
+  if(!data.moveDate) return null;
+  const today = new Date(); today.setHours(0,0,0,0);
+  const d = new Date(data.moveDate + 'T00:00:00');
+  return Math.round((d - today) / 86400000);
+}
+function fmtDate(iso){
+  if(!iso) return '';
+  const d = new Date(iso + 'T00:00:00');
+  return d.toLocaleDateString('en-US', { weekday:'long', day:'numeric', month:'long', year:'numeric' });
+}
+function fmtShort(iso){
+  if(!iso) return '';
+  const d = new Date(iso + 'T00:00:00');
+  return d.toLocaleDateString('en-US', { month:'short', day:'numeric' });
+}
+
+/* ====== Tab navigation ====== */
+function showTab(key){
+  document.querySelectorAll('.page').forEach(p => p.classList.toggle('active', p.id === 'page-'+key));
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === key));
+  if(key === 'overview') renderOverview();
+  if(key === 'tasks')    renderTasks();
+  if(key === 'services') renderServices();
+  if(key === 'boxes')    renderBoxes();
+  if(key === 'budget')   renderBudget();
+  if(key === 'contacts') renderContacts();
+  if(key === 'homes')    renderHomes();
+  if(key === 'furniture')renderFurniture();
+}
+
+/* ====== Render: Overview ====== */
+function renderOverview(){
+  const left = daysLeft();
+
+  const tTotal = data.tasks.length, tDone = data.tasks.filter(t=>t.done).length;
+  const tPct = tTotal ? Math.round(tDone/tTotal*100) : 0;
+  const sTotal = data.services.length, sDone = data.services.filter(s=>s.done).length;
+  const sPct = sTotal ? Math.round(sDone/sTotal*100) : 0;
+  const bTotal = data.boxes.length, bPacked = data.boxes.filter(b=>b.status!=='to-pack').length;
+  const bPct = bTotal ? Math.round(bPacked/bTotal*100) : 0;
+  const estTotal = data.budget.reduce((s,e)=>s+(Number(e.estimated)||0),0);
+  const actTotal = data.budget.reduce((s,e)=>{const v=Number(e.actual);return s+(e.actual!==''&&isFinite(v)?v:0);},0);
+  const bdPct = estTotal>0 ? Math.min(100, Math.round(actTotal/estTotal*100)) : 0;
+  const over = actTotal>estTotal;
+  const homes = data.homes || [];
+  const topHome = homes.slice().sort((a,b)=>(b.rating||0)-(a.rating||0))[0];
+  const fList = data.furniture || [];
+  const fTotal = fList.length, fDone = fList.filter(f=>f.done).length;
+  const fPct = fTotal ? Math.round(fDone/fTotal*100) : 0;
+
+  let hero;
+  if(left === null){
+    hero = `<div class="hero">
+      <div><div class="hero-msg">When is your move?</div>
+      <div class="hero-date">Set the date to see your countdown.</div></div>
+      <button class="btn btn-gold" onclick="openDateModal()">Set date</button>
+    </div>`;
+  } else if(left > 0){
+    hero = `<div class="hero">
+      <div class="hero-left">
+        <div class="big-num">${left}</div>
+        <div class="big-label">${left === 1 ? 'day until your move' : 'days until your move'}</div>
+        <div class="hero-date"><span class="inline-ico" style="margin-right:6px">${svg('calendar')}</span> ${fmtDate(data.moveDate)}</div>
+      </div>
+      <button class="btn btn-gold" onclick="openDateModal()">Change date</button>
+    </div>`;
+  } else if(left === 0){
+    hero = `<div class="hero">
+      <div><div class="hero-msg">Today is moving day!</div>
+      <div class="hero-date"><span class="inline-ico" style="margin-right:6px">${svg('calendar')}</span> ${fmtDate(data.moveDate)}</div></div>
+      <button class="btn btn-gold" onclick="openDateModal()">Change date</button>
+    </div>`;
+  } else {
+    hero = `<div class="hero">
+      <div><div class="hero-msg">You've moved in!</div>
+      <div class="hero-date">It's been ${Math.abs(left)} ${Math.abs(left)===1?'day':'days'} &middot; ${fmtDate(data.moveDate)}</div></div>
+      <button class="btn btn-gold" onclick="openDateModal()">Change date</button>
+    </div>`;
+  }
+
+  const order = {}; PHASES.forEach((p,i)=>order[p.key]=i);
+  const pending = data.tasks.filter(t=>!t.done).sort((a,b)=>(order[a.phase]??99)-(order[b.phase]??99));
+  const upNext = pending.slice(0,5);
+  const upHtml = pending.length === 0
+    ? `<div style="text-align:center;padding:20px;color:var(--muted)">You've completed every task. Great job!</div>`
+    : upNext.map(t=>`<div class="up-item"><input type="checkbox" class="up-check" onchange="toggleTask(${t.id})" /><span class="up-text">${esc(t.text)}</span><span class="mini-badge">${phaseLabel(t.phase)}</span></div>`).join('');
+
+  document.getElementById('overview-content').innerHTML = `
+    ${hero}
+    <div class="stat-grid-4">
+      <div class="stat-card top-deep"><div class="stat-label">Days left</div><div class="stat-value">${left===null?'—':(left<0?'0':left)}</div><div class="stat-sub">${left===null?'no date yet':(left===1?'day':'days')}</div></div>
+      <div class="stat-card top-blue"><div class="stat-label">Tasks</div><div class="stat-value">${tDone}/${tTotal}</div><div class="stat-sub">${tPct}% done</div></div>
+      <div class="stat-card top-blue"><div class="stat-label">Boxes packed</div><div class="stat-value">${bPacked}/${bTotal}</div><div class="stat-sub">${bTotal?bPct+'%':'none yet'}</div></div>
+      <div class="stat-card ${over?'top-gold':'top-deep'}"><div class="stat-label">Spent</div><div class="stat-value" style="font-size:20px">${money(actTotal)}</div><div class="stat-sub">of ${money(estTotal)}</div></div>
+    </div>
+    <div class="dash-grid">
+      <div class="card link" onclick="showTab('tasks')">
+        <div class="card-title">${svg('list')} Tasks <span class="card-go">View →</span></div>
+        <div class="progress"><div class="progress-bar" style="width:${tPct}%"></div></div>
+        <div class="progress-text">${tDone} of ${tTotal} done${pending.length?' · next: '+esc(upNext[0].text):''}</div>
+      </div>
+      <div class="card link" onclick="showTab('services')">
+        <div class="card-title">${svg('clipboard')} Services <span class="card-go">View →</span></div>
+        <div class="progress"><div class="progress-bar" style="width:${sPct}%"></div></div>
+        <div class="progress-text">${sDone} of ${sTotal} handled</div>
+      </div>
+      <div class="card link" onclick="showTab('boxes')">
+        <div class="card-title">${svg('package')} Boxes <span class="card-go">View →</span></div>
+        <div class="progress"><div class="progress-bar" style="width:${bPct}%"></div></div>
+        <div class="progress-text">${bTotal?bPacked+' of '+bTotal+' packed':'No boxes yet'}</div>
+      </div>
+      <div class="card link" onclick="showTab('furniture')">
+        <div class="card-title">${svg('sofa')} Furniture <span class="card-go">View →</span></div>
+        <div class="progress"><div class="progress-bar" style="width:${fPct}%"></div></div>
+        <div class="progress-text">${fTotal?fDone+' of '+fTotal+' sorted':'Nothing added yet'}</div>
+      </div>
+      <div class="card link" onclick="showTab('budget')">
+        <div class="card-title">${svg('wallet')} Budget <span class="card-go">View →</span></div>
+        <div class="progress"><div class="progress-bar ${over?'over':''}" style="width:${bdPct}%"></div></div>
+        <div class="progress-text">${money(actTotal)} of ${money(estTotal)}${over?' · over budget':''}</div>
+      </div>
+      <div class="card link" onclick="showTab('homes')">
+        <div class="card-title">${svg('building')} Homes <span class="card-go">View →</span></div>
+        <div class="progress-text" style="margin-top:4px">${homes.length?homes.length+' option'+(homes.length>1?'s':'')+(topHome&&topHome.rating?' · top pick: '+esc(topHome.name):''):'No options yet'}</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Up next</div>
+      ${upHtml}
+    </div>`;
+}
+
+/* ====== Render: Tasks ====== */
+function renderTasks(){
+  const html = PHASES.map(p=>{
+    const items = data.tasks.filter(t=>t.phase===p.key);
+    const done  = items.filter(t=>t.done).length;
+    const rows = items.length ? items.map(t=>`
+      <div class="task ${t.done?'done':''}">
+        <input type="checkbox" class="task-check" ${t.done?'checked':''} onchange="toggleTask(${t.id})" />
+        <span class="task-text">${esc(t.text)}</span>
+        <span class="task-actions">
+          <button class="icon-btn edit" title="Edit" onclick="openTaskModal(${t.id})">${svg('edit')}</button>
+          <button class="icon-btn del" title="Delete" onclick="askDeleteTask(${t.id})">${svg('trash')}</button>
+        </span>
+      </div>`).join('')
+      : `<div style="padding:14px 2px;color:var(--muted);font-size:14px">No tasks in this stage yet.</div>`;
+    return `<div class="phase">
+      <div class="phase-head">
+        <span class="phase-ico">${svg(p.ico)}</span>
+        <span class="phase-name">${p.label}</span>
+        <span class="phase-count">${done}/${items.length}</span>
+      </div>
+      <div class="phase-body">${rows}</div>
+    </div>`;
+  }).join('');
+  document.getElementById('tasks-content').innerHTML = html;
+}
+
+/* ====== Render: Services ====== */
+function renderServices(){
+  const html = SERVICE_GROUPS.map(g=>{
+    const items = data.services.filter(s=>s.category===g.key);
+    const done  = items.filter(s=>s.done).length;
+    const rows = items.length ? items.map(s=>{
+      const meta = [s.provider, s.contact].filter(Boolean).map(esc).join(' <span class="sep">·</span> ');
+      return `<div class="svc-row ${s.done?'done':''}">
+        <input type="checkbox" class="task-check" ${s.done?'checked':''} onchange="toggleService(${s.id})" />
+        <div class="svc-info">
+          <div class="svc-name">${esc(s.name)}</div>
+          ${meta ? `<div class="svc-meta">${meta}</div>` : ''}
+        </div>
+        ${s.date ? `<span class="svc-date">${fmtShort(s.date)}</span>` : ''}
+        <span class="task-actions">
+          <button class="icon-btn edit" title="Edit" onclick="openServiceModal(${s.id})">${svg('edit')}</button>
+          <button class="icon-btn del" title="Delete" onclick="askDeleteService(${s.id})">${svg('trash')}</button>
+        </span>
+      </div>`;
+    }).join('')
+      : `<div style="padding:14px 2px;color:var(--muted);font-size:14px">Nothing here yet.</div>`;
+    return `<div class="phase">
+      <div class="phase-head">
+        <span class="phase-ico">${svg(g.ico)}</span>
+        <span class="phase-name">${g.label}</span>
+        <span class="phase-count">${done}/${items.length}</span>
+      </div>
+      <div class="phase-body">${rows}</div>
+    </div>`;
+  }).join('');
+  document.getElementById('services-content').innerHTML = html;
+}
+function toggleService(id){
+  const s = data.services.find(x=>x.id===id);
+  if(!s) return;
+  s.done = !s.done; save(); renderServices();
+}
+let editingServiceId = null;
+function openServiceModal(id){
+  editingServiceId = id || null;
+  const sel = document.getElementById('service-category');
+  sel.innerHTML = SERVICE_GROUPS.map(g=>`<option value="${g.key}">${g.label}</option>`).join('');
+  const s = editingServiceId ? data.services.find(x=>x.id===editingServiceId) : null;
+  document.getElementById('service-modal-title').textContent = s ? 'Edit service' : 'Add service';
+  document.getElementById('service-name').value     = s ? s.name : '';
+  sel.value                                          = s ? s.category : SERVICE_GROUPS[0].key;
+  document.getElementById('service-provider').value  = s ? (s.provider||'') : '';
+  document.getElementById('service-contact').value   = s ? (s.contact||'')  : '';
+  document.getElementById('service-date').value      = s ? (s.date||'')     : '';
+  document.getElementById('service-overlay').classList.add('show');
+  setTimeout(()=>document.getElementById('service-name').focus(), 50);
+}
+function closeServiceModal(){ document.getElementById('service-overlay').classList.remove('show'); editingServiceId = null; }
+function saveService(){
+  const name = document.getElementById('service-name').value.trim();
+  if(!name){ toast('Type a service name first'); return; }
+  const category = document.getElementById('service-category').value;
+  const provider = document.getElementById('service-provider').value.trim();
+  const contact  = document.getElementById('service-contact').value.trim();
+  const date     = document.getElementById('service-date').value || '';
+  if(editingServiceId){
+    const s = data.services.find(x=>x.id===editingServiceId);
+    if(s){ s.name=name; s.category=category; s.provider=provider; s.contact=contact; s.date=date; }
+  } else {
+    data.services.push({ id:nextId(data.services), name, category, provider, contact, date, done:false });
+  }
+  save(); closeServiceModal(); renderServices();
+  toast('Service saved');
+}
+function askDeleteService(id){
+  const s = data.services.find(x=>x.id===id);
+  if(!s) return;
+  askConfirm('Delete service', `Delete "${s.name}"?`, ()=>{
+    data.services = data.services.filter(x=>x.id!==id);
+    save(); renderServices();
+    toast('Service deleted');
+  });
+}
+
+/* ====== Render: Boxes ====== */
+let boxRoomFilter = 'all';
+function setBoxFilter(v){ boxRoomFilter = v; renderBoxes(); }
+function renderBoxes(){
+  const all = data.boxes;
+  const total = all.length;
+  const fragile = all.filter(b=>b.fragile).length;
+  const packed = all.filter(b=>b.status==='packed').length;
+  const unpacked = all.filter(b=>b.status==='unpacked').length;
+  const toPack = all.filter(b=>b.status==='to-pack').length;
+  const packedAny = total - toPack;
+  const pct = total ? Math.round(packedAny/total*100) : 0;
+
+  if(total === 0){
+    document.getElementById('boxes-content').innerHTML = `
+      <div class="placeholder">
+        <span class="ph-ico" data-ico="package"></span>
+        <h3>No boxes yet</h3>
+        <p>Add your first box to start your inventory — what's inside, which room it goes to, and whether it's fragile.</p>
+      </div>`;
+    paintIcons();
+    return;
+  }
+
+  const rooms = [...new Set(all.map(b=>b.room).filter(Boolean))].sort();
+  if(boxRoomFilter !== 'all' && rooms.indexOf(boxRoomFilter) === -1) boxRoomFilter = 'all';
+  const roomOptions = ['<option value="all">All rooms</option>']
+    .concat(rooms.map(r=>`<option value="${esc(r)}" ${r===boxRoomFilter?'selected':''}>${esc(r)}</option>`)).join('');
+  const visible = all.filter(b => boxRoomFilter === 'all' || b.room === boxRoomFilter);
+
+  const cards = visible.map(b=>{
+    const opts = BOX_STATUS.map(s=>`<option value="${s.key}" ${b.status===s.key?'selected':''}>${s.label}</option>`).join('');
+    return `<div class="box-card ${b.fragile?'is-fragile':''}">
+      <div class="box-top">
+        <span class="box-num">#${b.number}</span>
+        ${b.fragile ? '<span class="badge-fragile">Fragile</span>' : ''}
+      </div>
+      <div class="box-room">${b.room ? esc(b.room) : '<span style="color:var(--muted);font-weight:600">No room</span>'}</div>
+      <div class="box-contents ${b.contents?'':'empty'}">${b.contents ? esc(b.contents) : 'No contents listed'}</div>
+      <div class="box-foot">
+        <select class="box-status status-${b.status}" onchange="setBoxStatus(${b.id}, this.value)">${opts}</select>
+        <span class="box-actions">
+          <button class="icon-btn edit" title="Edit" onclick="openBoxModal(${b.id})">${svg('edit')}</button>
+          <button class="icon-btn del" title="Delete" onclick="askDeleteBox(${b.id})">${svg('trash')}</button>
+        </span>
+      </div>
+    </div>`;
+  }).join('');
+
+  document.getElementById('boxes-content').innerHTML = `
+    <div class="stat-grid">
+      <div class="stat-card top-deep"><div class="stat-label">Total boxes</div><div class="stat-value">${total}</div><div class="stat-sub">${fragile} fragile</div></div>
+      <div class="stat-card top-blue"><div class="stat-label">Packed</div><div class="stat-value">${packed}</div><div class="stat-sub">${toPack} still to pack</div></div>
+      <div class="stat-card top-gold"><div class="stat-label">Unpacked</div><div class="stat-value">${unpacked}</div><div class="stat-sub">at the new place</div></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Packing progress</div>
+      <div class="progress"><div class="progress-bar" style="width:${pct}%"></div></div>
+      <div class="progress-text">${packedAny} of ${total} boxes packed</div>
+    </div>
+    <div class="box-toolbar">
+      <label for="box-filter">Room</label>
+      <select class="box-filter" id="box-filter" onchange="setBoxFilter(this.value)">${roomOptions}</select>
+    </div>
+    <div class="box-grid">${cards}</div>`;
+}
+function setBoxStatus(id, val){
+  const b = data.boxes.find(x=>x.id===id);
+  if(!b) return;
+  b.status = val; save(); renderBoxes();
+}
+let editingBoxId = null;
+function openBoxModal(id){
+  editingBoxId = id || null;
+  document.getElementById('box-status-input').innerHTML = BOX_STATUS.map(s=>`<option value="${s.key}">${s.label}</option>`).join('');
+  const b = editingBoxId ? data.boxes.find(x=>x.id===editingBoxId) : null;
+  document.getElementById('box-modal-title').textContent = b ? 'Edit box' : 'Add box';
+  document.getElementById('box-number').value      = b ? b.number : nextBoxNumber();
+  document.getElementById('box-status-input').value = b ? b.status : 'to-pack';
+  document.getElementById('box-room').value        = b ? (b.room||'') : '';
+  document.getElementById('box-contents').value    = b ? (b.contents||'') : '';
+  document.getElementById('box-fragile').checked   = b ? !!b.fragile : false;
+  document.getElementById('box-overlay').classList.add('show');
+  setTimeout(()=>document.getElementById('box-room').focus(), 50);
+}
+function closeBoxModal(){ document.getElementById('box-overlay').classList.remove('show'); editingBoxId = null; }
+function saveBox(){
+  const number   = parseInt(document.getElementById('box-number').value, 10) || nextBoxNumber();
+  const status   = document.getElementById('box-status-input').value;
+  const room     = document.getElementById('box-room').value.trim();
+  const contents = document.getElementById('box-contents').value.trim();
+  const fragile  = document.getElementById('box-fragile').checked;
+  if(editingBoxId){
+    const b = data.boxes.find(x=>x.id===editingBoxId);
+    if(b){ b.number=number; b.status=status; b.room=room; b.contents=contents; b.fragile=fragile; }
+  } else {
+    data.boxes.push({ id:nextId(data.boxes), number, status, room, contents, fragile });
+  }
+  save(); closeBoxModal(); renderBoxes();
+  toast('Box saved');
+}
+function askDeleteBox(id){
+  const b = data.boxes.find(x=>x.id===id);
+  if(!b) return;
+  askConfirm('Delete box', `Delete box #${b.number}?`, ()=>{
+    data.boxes = data.boxes.filter(x=>x.id!==id);
+    save(); renderBoxes();
+    toast('Box deleted');
+  });
+}
+
+/* ====== Render: Budget ====== */
+function renderBudget(){
+  const list = data.budget;
+  const estTotal = list.reduce((s,e)=>s + (Number(e.estimated)||0), 0);
+  const actTotal = list.reduce((s,e)=>{ const v = Number(e.actual); return s + (e.actual!=='' && isFinite(v) ? v : 0); }, 0);
+  const diff = estTotal - actTotal;
+  const over = actTotal > estTotal;
+  const pct = estTotal > 0 ? Math.min(100, Math.round(actTotal/estTotal*100)) : 0;
+
+  if(list.length === 0){
+    document.getElementById('budget-content').innerHTML = `
+      <div class="placeholder">
+        <span class="ph-ico" data-ico="wallet"></span>
+        <h3>No expenses yet</h3>
+        <p>Add an expense to start tracking your moving budget — what you expect to spend vs. what you actually spend.</p>
+      </div>`;
+    paintIcons();
+    return;
+  }
+
+  const rows = list.map(e=>{
+    const hasActual = e.actual!=='' && isFinite(Number(e.actual));
+    return `<div class="exp-row">
+      <div class="exp-label">${esc(e.label)}</div>
+      <div class="exp-figs">
+        <div class="exp-fig"><span class="exp-cap">Est.</span>${money(e.estimated)}</div>
+        <div class="exp-fig ${hasActual?'actual':'muted'}"><span class="exp-cap">Act.</span>${hasActual?money(e.actual):'—'}</div>
+      </div>
+      <span class="exp-actions">
+        <button class="icon-btn edit" title="Edit" onclick="openExpModal(${e.id})">${svg('edit')}</button>
+        <button class="icon-btn del" title="Delete" onclick="askDeleteExpense(${e.id})">${svg('trash')}</button>
+      </span>
+    </div>`;
+  }).join('');
+
+  document.getElementById('budget-content').innerHTML = `
+    <div class="stat-grid">
+      <div class="stat-card top-deep"><div class="stat-label">Estimated</div><div class="stat-value">${money(estTotal)}</div><div class="stat-sub">total planned</div></div>
+      <div class="stat-card top-blue"><div class="stat-label">Spent so far</div><div class="stat-value">${money(actTotal)}</div><div class="stat-sub">actual to date</div></div>
+      <div class="stat-card ${over?'top-gold':'top-blue'}"><div class="stat-label">${over?'Over budget':'Under budget'}</div><div class="stat-value" style="color:${over?'var(--danger)':'var(--blue-deep)'}">${money(Math.abs(diff))}</div><div class="stat-sub">${over?'above estimate':'left to spend'}</div></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Spending vs. budget</div>
+      <div class="progress"><div class="progress-bar ${over?'over':''}" style="width:${pct}%"></div></div>
+      <div class="progress-text">${money(actTotal)} spent of ${money(estTotal)} estimated</div>
+    </div>
+    <div class="card"><div class="exp-list">${rows}</div></div>`;
+}
+let editingExpId = null;
+function openExpModal(id){
+  editingExpId = id || null;
+  const e = editingExpId ? data.budget.find(x=>x.id===editingExpId) : null;
+  document.getElementById('exp-modal-title').textContent = e ? 'Edit expense' : 'Add expense';
+  document.getElementById('exp-label').value     = e ? e.label : '';
+  document.getElementById('exp-estimated').value = e ? (e.estimated||'') : '';
+  document.getElementById('exp-actual').value    = e ? (e.actual!=='' && e.actual!=null ? e.actual : '') : '';
+  document.getElementById('exp-overlay').classList.add('show');
+  setTimeout(()=>document.getElementById('exp-label').focus(), 50);
+}
+function closeExpModal(){ document.getElementById('exp-overlay').classList.remove('show'); editingExpId = null; }
+function saveExpense(){
+  const label = document.getElementById('exp-label').value.trim();
+  if(!label){ toast('Type a concept first'); return; }
+  const estRaw = document.getElementById('exp-estimated').value;
+  const actRaw = document.getElementById('exp-actual').value;
+  const estimated = estRaw==='' ? 0 : (Number(estRaw)||0);
+  const actual    = actRaw==='' ? '' : (Number(actRaw)||0);
+  if(editingExpId){
+    const e = data.budget.find(x=>x.id===editingExpId);
+    if(e){ e.label=label; e.estimated=estimated; e.actual=actual; }
+  } else {
+    data.budget.push({ id:nextId(data.budget), label, estimated, actual });
+  }
+  save(); closeExpModal(); renderBudget();
+  toast('Expense saved');
+}
+function askDeleteExpense(id){
+  const e = data.budget.find(x=>x.id===id);
+  if(!e) return;
+  askConfirm('Delete expense', `Delete "${e.label}"?`, ()=>{
+    data.budget = data.budget.filter(x=>x.id!==id);
+    save(); renderBudget();
+    toast('Expense deleted');
+  });
+}
+
+/* ====== Render: Contacts ====== */
+function renderContacts(){
+  const list = data.contacts;
+  if(list.length === 0){
+    document.getElementById('contacts-content').innerHTML = `
+      <div class="placeholder">
+        <span class="ph-ico" data-ico="phone"></span>
+        <h3>No contacts yet</h3>
+        <p>Add the people and companies you'll need — movers, landlord, utility providers — so their numbers are always handy.</p>
+      </div>`;
+    paintIcons();
+    return;
+  }
+  const cards = list.map(c=>{
+    const tel = String(c.phone||'').replace(/[^+\d]/g,'');
+    return `<div class="contact-card">
+      <div class="contact-head">
+        <div class="contact-name">${esc(c.name)}</div>
+        <span class="contact-actions">
+          <button class="icon-btn edit" title="Edit" onclick="openContactModal(${c.id})">${svg('edit')}</button>
+          <button class="icon-btn del" title="Delete" onclick="askDeleteContact(${c.id})">${svg('trash')}</button>
+        </span>
+      </div>
+      ${c.role ? `<span class="contact-role">${esc(c.role)}</span>` : ''}
+      <div class="contact-lines">
+        ${c.phone ? `<a class="contact-line" href="tel:${esc(tel)}">${svg('phone')}<span>${esc(c.phone)}</span></a>` : ''}
+        ${c.email ? `<a class="contact-line" href="mailto:${esc(c.email)}">${svg('mail')}<span>${esc(c.email)}</span></a>` : ''}
+        ${c.notes ? `<div class="contact-notes">${esc(c.notes)}</div>` : ''}
+      </div>
+    </div>`;
+  }).join('');
+  document.getElementById('contacts-content').innerHTML = `<div class="contact-grid">${cards}</div>`;
+}
+let editingContactId = null;
+function openContactModal(id){
+  editingContactId = id || null;
+  const c = editingContactId ? data.contacts.find(x=>x.id===editingContactId) : null;
+  document.getElementById('contact-modal-title').textContent = c ? 'Edit contact' : 'Add contact';
+  document.getElementById('contact-name').value  = c ? c.name : '';
+  document.getElementById('contact-role').value  = c ? (c.role||'') : '';
+  document.getElementById('contact-phone').value = c ? (c.phone||'') : '';
+  document.getElementById('contact-email').value = c ? (c.email||'') : '';
+  document.getElementById('contact-notes').value = c ? (c.notes||'') : '';
+  document.getElementById('contact-overlay').classList.add('show');
+  setTimeout(()=>document.getElementById('contact-name').focus(), 50);
+}
+function closeContactModal(){ document.getElementById('contact-overlay').classList.remove('show'); editingContactId = null; }
+function saveContact(){
+  const name = document.getElementById('contact-name').value.trim();
+  if(!name){ toast('Type a name first'); return; }
+  const role  = document.getElementById('contact-role').value.trim();
+  const phone = document.getElementById('contact-phone').value.trim();
+  const email = document.getElementById('contact-email').value.trim();
+  const notes = document.getElementById('contact-notes').value.trim();
+  if(editingContactId){
+    const c = data.contacts.find(x=>x.id===editingContactId);
+    if(c){ c.name=name; c.role=role; c.phone=phone; c.email=email; c.notes=notes; }
+  } else {
+    data.contacts.push({ id:nextId(data.contacts), name, role, phone, email, notes });
+  }
+  save(); closeContactModal(); renderContacts();
+  toast('Contact saved');
+}
+function askDeleteContact(id){
+  const c = data.contacts.find(x=>x.id===id);
+  if(!c) return;
+  askConfirm('Delete contact', `Delete "${c.name}"?`, ()=>{
+    data.contacts = data.contacts.filter(x=>x.id!==id);
+    save(); renderContacts();
+    toast('Contact deleted');
+  });
+}
+
+/* ====== Render: Homes ====== */
+function starSvg(on){ return '<svg viewBox="0 0 24 24" fill="'+(on?'currentColor':'none')+'" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+ICONS.star+'</svg>'; }
+function starsHtml(n){ let h=''; for(let i=1;i<=5;i++) h+=`<span class="star ${i<=n?'on':''}">${starSvg(i<=n)}</span>`; return h; }
+function safeUrl(u){ u=String(u||'').trim(); if(/^https?:\/\//i.test(u)) return u; if(/^www\./i.test(u)) return 'https://'+u; return null; }
+function renderHomes(){
+  const list = data.homes;
+  if(list.length === 0){
+    document.getElementById('homes-content').innerHTML = `
+      <div class="placeholder">
+        <span class="ph-ico" data-ico="building"></span>
+        <h3>No options yet</h3>
+        <p>Add the apartments or houses you're considering and compare them side by side — rent, size, pros and cons, and your own rating.</p>
+      </div>`;
+    paintIcons();
+    return;
+  }
+  const sorted = list.slice().sort((a,b)=>(b.rating||0)-(a.rating||0));
+  const topId = (sorted[0] && sorted[0].rating>0) ? sorted[0].id : null;
+  const rents = list.map(h=>Number(h.rent)).filter(v=>isFinite(v)&&v>0);
+  const minR = rents.length?Math.min.apply(null,rents):0, maxR = rents.length?Math.max.apply(null,rents):0;
+
+  const cards = sorted.map(h=>{
+    const url = safeUrl(h.link);
+    const hasRent = h.rent!=='' && h.rent!=null;
+    return `<div class="home-card">
+      <div class="home-head">
+        <div>
+          <div class="home-name">${esc(h.name)}${h.id===topId?'<span class="top-pick">Top pick</span>':''}</div>
+          <div class="stars">${starsHtml(h.rating||0)}</div>
+        </div>
+        <span class="home-actions">
+          <button class="icon-btn edit" title="Edit" onclick="openHomeModal(${h.id})">${svg('edit')}</button>
+          <button class="icon-btn del" title="Delete" onclick="askDeleteHome(${h.id})">${svg('trash')}</button>
+        </span>
+      </div>
+      ${(hasRent||h.bedrooms||h.area) ? `<div class="home-facts">
+        ${hasRent?`<span class="home-fact">${svg('wallet')}${money(h.rent)}/mo</span>`:''}
+        ${h.bedrooms?`<span class="home-fact">${esc(String(h.bedrooms))} bd</span>`:''}
+        ${h.area?`<span class="home-fact">${esc(String(h.area))} m²</span>`:''}
+      </div>`:''}
+      ${h.address?`<div class="home-addr">${svg('map-pin')}<span>${esc(h.address)}</span></div>`:''}
+      ${h.pros?`<div class="home-pc pros">${svg('check')}<span>${esc(h.pros)}</span></div>`:''}
+      ${h.cons?`<div class="home-pc cons">${svg('x')}<span>${esc(h.cons)}</span></div>`:''}
+      ${h.notes?`<div class="home-notes">${esc(h.notes)}</div>`:''}
+      ${url?`<a class="home-link" href="${esc(url)}" target="_blank" rel="noopener">${svg('link')}<span>View listing</span></a>`:''}
+    </div>`;
+  }).join('');
+
+  document.getElementById('homes-content').innerHTML = `
+    <div class="stat-grid">
+      <div class="stat-card top-deep"><div class="stat-label">Options</div><div class="stat-value">${list.length}</div><div class="stat-sub">being compared</div></div>
+      <div class="stat-card top-blue"><div class="stat-label">Rent range</div><div class="stat-value" style="font-size:17px">${rents.length?money(minR)+' – '+money(maxR):'—'}</div><div class="stat-sub">per month</div></div>
+      <div class="stat-card top-gold"><div class="stat-label">Top pick</div><div class="stat-value" style="font-size:17px">${topId?esc(sorted[0].name):'—'}</div><div class="stat-sub">${topId?'highest rated':'rate your options'}</div></div>
+    </div>
+    <div class="home-grid">${cards}</div>`;
+}
+let editingHomeId = null;
+let homeRatingDraft = 0;
+function paintRatingInput(){
+  let h='';
+  for(let i=1;i<=5;i++) h+=`<button type="button" class="star-btn ${i<=homeRatingDraft?'on':''}" onclick="setHomeRating(${i})">${starSvg(i<=homeRatingDraft)}</button>`;
+  h+=`<button type="button" class="star-clear" onclick="setHomeRating(0)">Clear</button>`;
+  document.getElementById('home-rating-input').innerHTML = h;
+}
+function setHomeRating(v){ homeRatingDraft = v; paintRatingInput(); }
+function openHomeModal(id){
+  editingHomeId = id || null;
+  const h = editingHomeId ? data.homes.find(x=>x.id===editingHomeId) : null;
+  document.getElementById('home-modal-title').textContent = h ? 'Edit home option' : 'Add home option';
+  document.getElementById('home-name').value     = h ? h.name : '';
+  document.getElementById('home-address').value  = h ? (h.address||'') : '';
+  document.getElementById('home-rent').value     = h ? (h.rent!=='' && h.rent!=null ? h.rent : '') : '';
+  document.getElementById('home-bedrooms').value = h ? (h.bedrooms||'') : '';
+  document.getElementById('home-area').value     = h ? (h.area||'') : '';
+  document.getElementById('home-pros').value     = h ? (h.pros||'') : '';
+  document.getElementById('home-cons').value     = h ? (h.cons||'') : '';
+  document.getElementById('home-link').value     = h ? (h.link||'') : '';
+  document.getElementById('home-notes').value    = h ? (h.notes||'') : '';
+  homeRatingDraft = h ? (h.rating||0) : 0;
+  paintRatingInput();
+  document.getElementById('home-overlay').classList.add('show');
+  setTimeout(()=>document.getElementById('home-name').focus(), 50);
+}
+function closeHomeModal(){ document.getElementById('home-overlay').classList.remove('show'); editingHomeId = null; }
+function saveHome(){
+  const name = document.getElementById('home-name').value.trim();
+  if(!name){ toast('Type a name first'); return; }
+  const rentRaw = document.getElementById('home-rent').value;
+  const fields = {
+    name,
+    address:  document.getElementById('home-address').value.trim(),
+    rent:     rentRaw==='' ? '' : (Number(rentRaw)||0),
+    bedrooms: document.getElementById('home-bedrooms').value.trim(),
+    area:     document.getElementById('home-area').value.trim(),
+    rating:   homeRatingDraft,
+    pros:     document.getElementById('home-pros').value.trim(),
+    cons:     document.getElementById('home-cons').value.trim(),
+    link:     document.getElementById('home-link').value.trim(),
+    notes:    document.getElementById('home-notes').value.trim(),
+  };
+  if(editingHomeId){
+    const h = data.homes.find(x=>x.id===editingHomeId);
+    if(h) Object.assign(h, fields);
+  } else {
+    fields.id = nextId(data.homes);
+    data.homes.push(fields);
+  }
+  save(); closeHomeModal(); renderHomes(); renderOverview();
+  toast('Home option saved');
+}
+function askDeleteHome(id){
+  const h = data.homes.find(x=>x.id===id);
+  if(!h) return;
+  askConfirm('Delete option', `Delete "${h.name}"?`, ()=>{
+    data.homes = data.homes.filter(x=>x.id!==id);
+    save(); renderHomes(); renderOverview();
+    toast('Option deleted');
+  });
+}
+
+/* ====== Render: Furniture ====== */
+function renderFurniture(){
+  const html = FURNITURE_GROUPS.map(g=>{
+    const items = data.furniture.filter(f=>f.category===g.key);
+    const done = items.filter(f=>f.done).length;
+    const rows = items.length ? items.map(f=>{
+      const meta = [f.room, f.notes].filter(Boolean).map(esc).join(' <span class="sep">·</span> ');
+      return `<div class="svc-row ${f.done?'done':''}">
+        <input type="checkbox" class="task-check" ${f.done?'checked':''} onchange="toggleFurniture(${f.id})" />
+        <div class="svc-info">
+          <div class="svc-name">${esc(f.name)}</div>
+          ${meta?`<div class="svc-meta">${meta}</div>`:''}
+        </div>
+        <span class="task-actions">
+          <button class="icon-btn edit" title="Edit" onclick="openFurnitureModal(${f.id})">${svg('edit')}</button>
+          <button class="icon-btn del" title="Delete" onclick="askDeleteFurniture(${f.id})">${svg('trash')}</button>
+        </span>
+      </div>`;
+    }).join('') : `<div style="padding:14px 2px;color:var(--muted);font-size:14px">Nothing here yet.</div>`;
+    return `<div class="phase">
+      <div class="phase-head">
+        <span class="phase-ico">${svg(g.ico)}</span>
+        <span class="phase-name">${g.label}</span>
+        <span class="phase-count">${done}/${items.length}</span>
+      </div>
+      <div class="phase-body">${rows}</div>
+    </div>`;
+  }).join('');
+  document.getElementById('furniture-content').innerHTML = html;
+}
+function toggleFurniture(id){
+  const f = data.furniture.find(x=>x.id===id);
+  if(!f) return;
+  f.done = !f.done; save(); renderFurniture(); renderOverview();
+}
+let editingFurnitureId = null;
+function openFurnitureModal(id){
+  editingFurnitureId = id || null;
+  const sel = document.getElementById('furniture-category');
+  sel.innerHTML = FURNITURE_GROUPS.map(g=>`<option value="${g.key}">${g.label}</option>`).join('');
+  const f = editingFurnitureId ? data.furniture.find(x=>x.id===editingFurnitureId) : null;
+  document.getElementById('furniture-modal-title').textContent = f ? 'Edit furniture' : 'Add furniture';
+  document.getElementById('furniture-name').value  = f ? f.name : '';
+  sel.value                                         = f ? f.category : FURNITURE_GROUPS[0].key;
+  document.getElementById('furniture-room').value   = f ? (f.room||'') : '';
+  document.getElementById('furniture-notes').value  = f ? (f.notes||'') : '';
+  document.getElementById('furniture-overlay').classList.add('show');
+  setTimeout(()=>document.getElementById('furniture-name').focus(), 50);
+}
+function closeFurnitureModal(){ document.getElementById('furniture-overlay').classList.remove('show'); editingFurnitureId = null; }
+function saveFurniture(){
+  const name = document.getElementById('furniture-name').value.trim();
+  if(!name){ toast('Type a name first'); return; }
+  const category = document.getElementById('furniture-category').value;
+  const room  = document.getElementById('furniture-room').value.trim();
+  const notes = document.getElementById('furniture-notes').value.trim();
+  if(editingFurnitureId){
+    const f = data.furniture.find(x=>x.id===editingFurnitureId);
+    if(f){ f.name=name; f.category=category; f.room=room; f.notes=notes; }
+  } else {
+    data.furniture.push({ id:nextId(data.furniture), name, category, room, notes, done:false });
+  }
+  save(); closeFurnitureModal(); renderFurniture(); renderOverview();
+  toast('Furniture saved');
+}
+function askDeleteFurniture(id){
+  const f = data.furniture.find(x=>x.id===id);
+  if(!f) return;
+  askConfirm('Delete furniture', `Delete "${f.name}"?`, ()=>{
+    data.furniture = data.furniture.filter(x=>x.id!==id);
+    save(); renderFurniture(); renderOverview();
+    toast('Furniture deleted');
+  });
+}
+
+/* ====== Task actions ====== */
+function toggleTask(id){
+  const t = data.tasks.find(x=>x.id===id);
+  if(!t) return;
+  t.done = !t.done;
+  save(); renderOverview(); renderTasks();
+}
+
+let editingId = null;
+function openTaskModal(id){
+  editingId = id || null;
+  const sel = document.getElementById('task-phase');
+  sel.innerHTML = PHASES.map(p=>`<option value="${p.key}">${p.label}</option>`).join('');
+  const t = editingId ? data.tasks.find(x=>x.id===editingId) : null;
+  document.getElementById('task-modal-title').textContent = t ? 'Edit task' : 'New task';
+  document.getElementById('task-text').value = t ? t.text : '';
+  sel.value = t ? t.phase : PHASES[0].key;
+  document.getElementById('task-overlay').classList.add('show');
+  setTimeout(()=>document.getElementById('task-text').focus(), 50);
+}
+function closeTaskModal(){ document.getElementById('task-overlay').classList.remove('show'); editingId = null; }
+function saveTask(){
+  const text  = document.getElementById('task-text').value.trim();
+  const phase = document.getElementById('task-phase').value;
+  if(!text){ toast('Type something first'); return; }
+  if(editingId){
+    const t = data.tasks.find(x=>x.id===editingId);
+    if(t){ t.text = text; t.phase = phase; }
+  } else {
+    data.tasks.push({ id:nextId(data.tasks), text, phase, done:false });
+  }
+  save(); closeTaskModal(); renderTasks(); renderOverview();
+  toast('Task saved');
+}
+function askDeleteTask(id){
+  const t = data.tasks.find(x=>x.id===id);
+  if(!t) return;
+  askConfirm('Delete task', `Delete "${t.text}"?`, ()=>{
+    data.tasks = data.tasks.filter(x=>x.id!==id);
+    save(); renderTasks(); renderOverview();
+    toast('Task deleted');
+  });
+}
+
+/* ====== Moving date ====== */
+function openDateModal(){
+  document.getElementById('date-input').value = data.moveDate || '';
+  document.getElementById('date-overlay').classList.add('show');
+}
+function closeDateModal(){ document.getElementById('date-overlay').classList.remove('show'); }
+function saveDate(){
+  data.moveDate = document.getElementById('date-input').value || '';
+  save(); closeDateModal(); renderOverview();
+  toast('Date saved');
+}
+
+/* ====== Confirm dialog ====== */
+let confirmCb = null;
+function askConfirm(title, msg, onYes, yesLabel){
+  document.getElementById('confirm-title').textContent = title;
+  document.getElementById('confirm-text').textContent = msg;
+  document.getElementById('confirm-yes').textContent = yesLabel || 'Yes, delete';
+  confirmCb = onYes;
+  document.getElementById('confirm-overlay').classList.add('show');
+}
+function closeConfirm(){ document.getElementById('confirm-overlay').classList.remove('show'); confirmCb = null; }
+
+/* ====== Backup (export / import) ====== */
+function backupJSON(){ return JSON.stringify({ app:'movingPlanner', version:1, exported_at:new Date().toISOString(), data:data }, null, 2); }
+let backupUrl = null;
+function openBackup(){
+  const json = backupJSON();
+  document.getElementById('backup-text').value = json;
+  if(backupUrl) URL.revokeObjectURL(backupUrl);
+  backupUrl = URL.createObjectURL(new Blob([json], { type:'application/json' }));
+  const dl = document.getElementById('backup-download');
+  dl.href = backupUrl;
+  dl.download = 'moving-planner-backup-' + new Date().toISOString().slice(0,10) + '.json';
+  document.getElementById('backup-overlay').classList.add('show');
+}
+function closeBackup(){ document.getElementById('backup-overlay').classList.remove('show'); if(backupUrl){ URL.revokeObjectURL(backupUrl); backupUrl = null; } }
+function copyBackup(){
+  const ta = document.getElementById('backup-text');
+  const done = ()=> toast('Copied — now paste it somewhere safe');
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(ta.value).then(done, ()=>{ ta.focus(); ta.select(); try{document.execCommand('copy');}catch(e){} done(); });
+  } else {
+    ta.focus(); ta.select(); try{document.execCommand('copy');}catch(e){} done();
+  }
+}
+function openRestore(){
+  document.getElementById('restore-text').value = '';
+  const fi = document.getElementById('restore-file'); if(fi) fi.value = '';
+  document.getElementById('restore-overlay').classList.add('show');
+}
+function closeRestore(){ document.getElementById('restore-overlay').classList.remove('show'); }
+function doRestore(){
+  const raw = document.getElementById('restore-text').value.trim();
+  if(!raw){ toast('Paste your backup or choose a file first'); return; }
+  let parsed;
+  try{ parsed = JSON.parse(raw); }catch(e){ toast('That backup text isn’t valid'); return; }
+  let d = (parsed && parsed.data && typeof parsed.data==='object' && !Array.isArray(parsed.data)) ? parsed.data : parsed;
+  if(!d || typeof d!=='object' || !Array.isArray(d.tasks)){ toast('That backup isn’t a Moving Planner file'); return; }
+  if(!Array.isArray(d.services)) d.services = seedServices();
+  if(!Array.isArray(d.boxes)) d.boxes = [];
+  if(!Array.isArray(d.budget)) d.budget = seedBudget();
+  if(!Array.isArray(d.contacts)) d.contacts = [];
+  if(!Array.isArray(d.homes)) d.homes = [];
+  if(!Array.isArray(d.furniture)) d.furniture = [];
+  if(typeof d.moveDate !== 'string') d.moveDate = '';
+  data = d; save();
+  renderOverview(); renderTasks(); renderServices(); renderBoxes(); renderBudget(); renderContacts(); renderHomes(); renderFurniture();
+  closeRestore(); showTab('overview'); toast('Data restored');
+}
+function resetAll(){
+  askConfirm('Reset planner',
+    'This erases everything — your moving date, tasks, services, boxes, furniture, budget, contacts and home options — and starts fresh. This can’t be undone. Tip: use Back up first if you want to keep a copy.',
+    ()=>{
+      data = defaultData(); save();
+      renderOverview(); renderTasks(); renderServices(); renderBoxes(); renderBudget(); renderContacts(); renderHomes(); renderFurniture();
+      showTab('overview');
+      toast('Planner reset');
+    },
+    'Yes, reset everything');
+}
+
+/* ====== Utilities ====== */
+function esc(s){ return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+let toastTimer = null;
+function toast(msg){
+  const el = document.getElementById('toast');
+  el.textContent = msg; el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>el.classList.remove('show'), 2400);
+}
+
+/* ====== Startup ====== */
+function init(){
+  paintIcons();
+  document.querySelectorAll('.tab').forEach(tab=> tab.addEventListener('click', ()=>showTab(tab.dataset.tab)));
+  document.getElementById('btn-export').addEventListener('click', openBackup);
+  document.getElementById('btn-import').addEventListener('click', openRestore);
+  document.getElementById('btn-reset').addEventListener('click', resetAll);
+  document.getElementById('backup-copy').addEventListener('click', copyBackup);
+  document.querySelectorAll('[data-close-backup]').forEach(b=>b.addEventListener('click', closeBackup));
+  document.getElementById('btn-do-restore').addEventListener('click', doRestore);
+  document.querySelectorAll('[data-close-restore]').forEach(b=>b.addEventListener('click', closeRestore));
+  document.getElementById('restore-file').addEventListener('change', e=>{
+    const f = e.target.files[0]; if(!f) return;
+    const r = new FileReader();
+    r.onload = ev => { document.getElementById('restore-text').value = ev.target.result; };
+    r.readAsText(f);
+  });
+  document.getElementById('btn-add-task').addEventListener('click', ()=>openTaskModal());
+  document.getElementById('btn-save-task').addEventListener('click', saveTask);
+  document.querySelectorAll('[data-close-task]').forEach(b=>b.addEventListener('click', closeTaskModal));
+  document.getElementById('btn-add-service').addEventListener('click', ()=>openServiceModal());
+  document.getElementById('btn-save-service').addEventListener('click', saveService);
+  document.querySelectorAll('[data-close-service]').forEach(b=>b.addEventListener('click', closeServiceModal));
+  document.getElementById('btn-add-box').addEventListener('click', ()=>openBoxModal());
+  document.getElementById('btn-save-box').addEventListener('click', saveBox);
+  document.querySelectorAll('[data-close-box]').forEach(b=>b.addEventListener('click', closeBoxModal));
+  document.getElementById('btn-add-expense').addEventListener('click', ()=>openExpModal());
+  document.getElementById('btn-save-exp').addEventListener('click', saveExpense);
+  document.querySelectorAll('[data-close-exp]').forEach(b=>b.addEventListener('click', closeExpModal));
+  document.getElementById('btn-add-contact').addEventListener('click', ()=>openContactModal());
+  document.getElementById('btn-save-contact').addEventListener('click', saveContact);
+  document.querySelectorAll('[data-close-contact]').forEach(b=>b.addEventListener('click', closeContactModal));
+  document.getElementById('btn-add-home').addEventListener('click', ()=>openHomeModal());
+  document.getElementById('btn-save-home').addEventListener('click', saveHome);
+  document.querySelectorAll('[data-close-home]').forEach(b=>b.addEventListener('click', closeHomeModal));
+  document.getElementById('btn-add-furniture').addEventListener('click', ()=>openFurnitureModal());
+  document.getElementById('btn-save-furniture').addEventListener('click', saveFurniture);
+  document.querySelectorAll('[data-close-furniture]').forEach(b=>b.addEventListener('click', closeFurnitureModal));
+  document.getElementById('btn-save-date').addEventListener('click', saveDate);
+  document.querySelectorAll('[data-close-date]').forEach(b=>b.addEventListener('click', closeDateModal));
+  document.getElementById('confirm-yes').addEventListener('click', ()=>{ if(confirmCb) confirmCb(); closeConfirm(); });
+  document.getElementById('confirm-no').addEventListener('click', closeConfirm);
+  document.querySelectorAll('.overlay').forEach(ov=>{
+    ov.addEventListener('click', e=>{ if(e.target === ov) ov.classList.remove('show'); });
+  });
+  renderOverview();
+}
+if(typeof document !== 'undefined' && document.addEventListener){
+  document.addEventListener('DOMContentLoaded', init);
+}
+</script>
+</body>
+</html>
